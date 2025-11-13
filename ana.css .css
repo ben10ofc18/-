@@ -1,0 +1,73 @@
+body {
+  background-color: black;
+}
+
+letra {
+  font-size: 18px;
+  text-align: center;
+  color: #ff69b4;
+  margin-top: 10px; /* espaço abaixo da mensagem */
+  width: 90%;       /* garante que não estoure a tela do celular */
+  word-wrap: break-word; /* força a quebra de linha em telas pequenas */
+}
+
+
+.msg {
+  display: flex;
+  flex-direction: column; /* coluna: elemento em cima do outro */
+  align-items: center;    /* centraliza horizontalmente */
+  justify-content: center; /* centraliza verticalmente se precisar */
+  gap: 10px;              /* espaço entre coração, mensagem e letra */
+  margin-top: 50px;       /* distância do topo da tela */
+  width: 100%;            /* ocupa toda a largura do celular */
+}
+
+.text{
+  color: transparent;
+}
+
+.text.dps{
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(239, 69, 101, 0.75);
+      font-size: 28px;
+      font-weight: bold;
+      font-family: 'Poppins', sans-serif;
+      text-shadow: 0 0 10px rgba(0,0,0,0.7);
+      pointer-events: none; /* pra o clique continuar pegando no coração */
+    }
+
+html, body {
+      height: 100%;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f1724;
+    }
+
+    .heart {
+      width: 320px;
+      height: 290px;
+      background: #ef4565;
+      clip-path: polygon(50% 90%, 0% 35%, 25% 0%, 50% 20%, 75% 0%, 100% 35%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      animation: pulse 1.5s infinite;
+      background-size: cover;
+      background-position: center;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.04); }
+      60%  { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+
+    .heart.image {
+      background-image: url("Amor.jpg"); /* troca pela tua imagem */
+      animation: pulse 5s infinite;
+    }

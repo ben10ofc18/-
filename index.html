@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Surpresa</title>
+  <style>
+    body {
+      background-color: #0f1724;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .heart {
+      width: 320px;
+      height: 290px;
+      background: #ef4565;
+      clip-path: polygon(50% 90%, 0% 35%, 25% 0%, 50% 20%, 75% 0%, 100% 35%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      animation: pulse 1.5s infinite;
+      background-size: cover;
+      background-position: center;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.04); }
+      60%  { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+
+    .heart.image {
+      background-image: url("Amor.jpg");
+      animation: pulse 5s infinite;
+    }
+
+    .letra {
+      font-size: 18px;
+      text-align: center;
+      color: #ff69b4;
+      width: 90%;
+      word-wrap: break-word;
+    }
+
+    .text {
+      font-size: 28px;
+      color: rgba(239, 69, 101, 0.75);
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(0,0,0,0.7);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .text.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="msg">
+    <div class="heart" id="heart">Love You</div>
+    <div class="letra" id="letra"></div>
+    <div class="text" id="text">Te amo Ana</div>
+  </div>
+
+  <audio id="musica">
+    <source src="Ana.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const heart = document.getElementById('heart');
+    const text = document.getElementById('text');
+    const musica = document.getElementById("musica");
+    const letra = document.getElementById("letra");
+
+    musica.volume = 0;
+    let fading = false;
+    let tocando = false;
+    let escrevendo = false;
+
+    const lyric = `Tava andando de quebrada
+Sendo o centro da cidade
+Quando cê resolveu dar um salve pelo meu radin'
+  
+  Eu já tenho compromisso
+Mas posso chegar mais tarde
+Prefiro ter você assim
+Bem pertinho de mim
+
+  
+De manhã, de madrugada
+Te quero também de tarde
+Quando nóis fica junto
+Somo' inimigo do fim
+
+  
+Sabe que eu sou correria
+Em todas as quilometragem'
+Independentemente
+Se quiser, eu tô a fim
+
+ 
+Chego na postura, ninguém segura
+Eu só te trouxe esse buquê
+Porque a vida é dura
+
+  
+Nunca foi questão só de pressa
+Entende na conversa
+Só cheguei suado pela viatura
+
+  
+Sempre na caruda, ninguém segura
+Eu vivo a vida de dublê
+Mas sem atadura
+
+  
+O que é raso num interessa
+Só beijin' na testa
+Aqueles que o malandro já perde a postura
+
+  
+E eu entenderia pra falar
+Meu gesto pra te enfeitiçar
+Fico sentindo o batimento do seu peito
+
+  
+De um modo tão particular
+Sem muita coisa pra falar
+Só um silêncio e transmissão de pensamento
+
+  
+Me juntaria pra te amar
+Nos seus cabelos, me enrolar
+Mais enrolado que eu já tô nesse momento`;
+  
+    heart.addEventListener('click', () =>{
+      heart.classList.toggle('image');       // muda imagem
+      text.classList.add('show');            // mostra "Te amo"
+    });
+
+    heart.addEventListener("click", () => {
+      if (!tocando) {
+        tocando = true;
+        musica.play();
+        fadeVolume(musica, 0, 0.4, 1000);
+        escreverLetraDuranteMusica(lyric, musica, 23000, 0.55);
+      } else {
+        // pausa/recomeça a música ao clicar de novo
+        if (!musica.paused) {
+          musica.pause();
+        } else {
+          musica.play();
+        }
+      }
+    });
+
+    function fadeVolume(audio, from, to, duration, callback) {
+      if (fading) return;
+      fading = true;
+      const step = (to - from) / (duration / 50);
+      audio.volume = from;
+      const fade = setInterval(() => {
+        audio.volume = Math.min(Math.max(audio.volume + step, 0), 1);
+        if ((step > 0 && audio.volume >= to) || (step < 0 && audio.volume <= to)) {
+          clearInterval(fade);
+          fading = false;
+          if (callback) callback();
+        }
+      }, 50);
+    }
+
+    function escreverLetraDuranteMusica(texto, audio, delay = 23000, fatorVelocidade = 0.75) {
+      if (escrevendo) return;
+      escrevendo = true;
+      letra.textContent = "";
+
+      if (isNaN(audio.duration) || audio.duration === Infinity) {
+        audio.addEventListener("loadedmetadata", () => escreverLetraDuranteMusica(texto, audio, delay, fatorVelocidade), { once: true });
+        return;
+      }
+
+      setTimeout(() => {
+        const tempoRestante = (audio.duration * 1000 - delay) * fatorVelocidade;
+        const tempoPorLetra = tempoRestante / texto.length;
+        let i = 0;
+        const intervalo = setInterval(() => {
+          letra.textContent += texto.charAt(i);
+          i++;
+          if (i >= texto.length) {
+            clearInterval(intervalo);
+            escrevendo = false;
+          }
+        }, tempoPorLetra);
+      }, delay);
+    }
+
+  </script>
+
+</body>
+</html>
